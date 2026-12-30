@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #F4F3EE;
+  --bg-surface: #ECEAE3;
+  --bg-elevated: #FAF9F5;
+  --border-line: #D2CFC6;
+  --text-primary: #0F1115;
+  --text-muted: #5C6069;
+  --accent: #0A7B4F;
+  --grid-dot: rgba(15, 17, 21, 0.08);
+  --spotlight: rgba(10, 123, 79, 0.08);
+}
+
+html.dark {
+  --bg-canvas: #090A0D;
+  --bg-surface: #0F1116;
+  --bg-elevated: #14171E;
+  --border-line: #1F232D;
+  --text-primary: #F1F3F7;
+  --text-muted: #7F8796;
+  --accent: #2EC27E;
+  --grid-dot: rgba(255, 255, 255, 0.06);
+  --spotlight: rgba(46, 194, 126, 0.075);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Subtle architectural grid background */
+.arch-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-dot) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-dot) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Cursor-following spotlight on cards */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+}
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+.spotlight-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-line));
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Animated SVG packet flow */
+@keyframes dashFlow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+.flow-line {
+  stroke-dasharray: 4 8;
+  animation: dashFlow 1.2s linear infinite;
+}
+.flow-line-slow {
+  stroke-dasharray: 5 11;
+  animation: dashFlow 1.8s linear infinite;
+}
+
+/* Live status pulse */
+@keyframes softPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+  50% { box-shadow: 0 0 0 6px transparent; }
+}
+.status-dot {
+  animation: softPulse 2.2s ease-in-out infinite;
+}
+
+/* Subtle marquee */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 32s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Arch node active ring */
+.arch-node {
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+.arch-node:hover {
+  transform: translateY(-2px);
+}
+.arch-node.active {
+  border-color: var(--accent) !important;
+  background-color: color-mix(in srgb, var(--accent) 8%, var(--bg-elevated)) !important;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-line); border-radius: 999px; }
+
+/* Typing cursor */
+@keyframes blink { 50% { opacity: 0; } }
+.caret {
+  animation: blink 1s step-end infinite;
+}
+
+/* Print safety & Resume print mode */
+@media print {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  body.printing-resume * {
+    visibility: hidden;
+  }
+  body.printing-resume #resume-printable,
+  body.printing-resume #resume-printable * {
+    visibility: visible;
+  }
+  body.printing-resume #resume-printable {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #0f1115 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
